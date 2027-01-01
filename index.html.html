@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Muzium Kota Kuala Kedah – Interactive Digital Historical Object Catalogue (V2)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display (historical elegance) & Inter (clean legibility) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" />
+  <!-- QRCode.js for generating real scannable QR codes linking to object anchors -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            navy: {
+              950: '#0a1424',
+              900: '#0f1d33',
+              800: '#162947',
+              700: '#213a61'
+            },
+            gold: {
+              300: '#e6c98b',
+              400: '#d4af63',
+              500: '#b88f3d',
+              600: '#94702b'
+            },
+            ivory: '#faf8f2',
+            cream: '#f2ece1',
+            earth: {
+              700: '#5c4632',
+              800: '#423123'
+            }
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Smooth page transitions & custom scrollbars */
+    html { scroll-behavior: smooth; }
+    body { background-color: #faf8f2; color: #162947; font-family: 'Inter', system-ui, sans-serif; }
+    .fade-in { animation: fadeIn 0.35s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .gold-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #b88f3d, transparent);
+    }
+    .museum-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .museum-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 28px -8px rgba(15, 29, 51, 0.16);
+      border-color: #d4af63;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f2ece1; }
+    ::-webkit-scrollbar-thumb { background: #b88f3d; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94702b; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold-300 selection:text-navy-950">
+
+  <!-- TOP ACADEMIC BANNER -->
+  <div class="bg-navy-950 text-gold-300 text-xs py-1.5 px-4 border-b border-gold-600/30">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <span class="font-medium tracking-wide">SALNK3513 – IT Application in Applied History · Universiti Utara Malaysia (UUM)</span>
+      <span class="text-ivory/80" data-i18n="banner_version">Version 2.0 · Interactive Bilingual Digital Catalogue</span>
+    </div>
+  </div>
+
+  <!-- MAIN NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur border-b border-gold-500/40 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <!-- Brand / Logo -->
+        <button onclick="navigateTo('home')" class="flex items-center gap-3 text-left group">
+          <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center shadow-inner shrink-0">
+            <svg class="w-6 h-6 text-navy-950" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M4 18h16M6 18V9m4 9V9m4 9V9m4 9V9M2 9l10-6 10 6H2z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-serif text-ivory text-base md:text-lg font-semibold leading-tight group-hover:text-gold-300 transition">
+              Muzium Kota Kuala Kedah
+            </div>
+            <div class="text-[11px] text-gold-300/90 tracking-wider uppercase" data-i18n="nav_subtitle">
+              Digital Historical Catalogue
+            </div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-1" id="desktopNav">
+          <button onclick="navigateTo('home')" data-nav="home" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-ivory hover:text-gold-300 transition" data-i18n="nav_home">Home</button>
+          <button onclick="navigateTo('about')" data-nav="about" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-ivory hover:text-gold-300 transition" data-i18n="nav_about">About</button>
+          <button onclick="navigateTo('collection')" data-nav="collection" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-ivory hover:text-gold-300 transition" data-i18n="nav_collection">Collection</button>
+          <button onclick="navigateTo('history')" data-nav="history" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-ivory hover:text-gold-300 transition" data-i18n="nav_history">History</button>
+          <button onclick="navigateTo('timeline')" data-nav="timeline" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-ivory hover:text-gold-300 transition" data-i18n="nav_timeline">Timeline</button>
+          <button onclick="navigateTo('quiz')" data-nav="quiz" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-gold-300 hover:bg-navy-800 transition flex items-center gap-1" data-i18n="nav_quiz">Quiz</button>
+          <button onclick="navigateTo('references')" data-nav="references" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-ivory hover:text-gold-300 transition" data-i18n="nav_references">References</button>
+          <button onclick="navigateTo('contact')" data-nav="contact" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-ivory hover:text-gold-300 transition" data-i18n="nav_contact">Feedback</button>
+        </nav>
+
+        <!-- Language Switcher & Mobile Menu Button -->
+        <div class="flex items-center gap-2">
+          <div class="flex items-center bg-navy-950 rounded-full p-1 border border-gold-500/40" role="group" aria-label="Language Switcher">
+            <button id="langEnBtn" onclick="setLanguage('en')" class="px-2.5 py-1 text-xs font-semibold rounded-full transition bg-gold-500 text-navy-950">EN</button>
+            <button id="langMsBtn" onclick="setLanguage('ms')" class="px-2.5 py-1 text-xs font-semibold rounded-full transition text-ivory/80 hover:text-gold-300">BM</button>
+          </div>
+          <button id="mobileMenuBtn" onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded-md text-ivory hover:bg-navy-800 transition" aria-label="Toggle Menu">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-navy-950 border-t border-gold-500/30 px-4 py-3 space-y-1">
+      <button onclick="navigateTo('home')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-ivory hover:bg-navy-800" data-i18n="nav_home">Home</button>
+      <button onclick="navigateTo('about')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-ivory hover:bg-navy-800" data-i18n="nav_about">About</button>
+      <button onclick="navigateTo('collection')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-ivory hover:bg-navy-800" data-i18n="nav_collection">Collection</button>
+      <button onclick="navigateTo('history')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-ivory hover:bg-navy-800" data-i18n="nav_history">History</button>
+      <button onclick="navigateTo('timeline')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-ivory hover:bg-navy-800" data-i18n="nav_timeline">Timeline</button>
+      <button onclick="navigateTo('quiz')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-gold-300 hover:bg-navy-800" data-i18n="nav_quiz">Quiz</button>
+      <button onclick="navigateTo('references')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-ivory hover:bg-navy-800" data-i18n="nav_references">References</button>
+      <button onclick="navigateTo('contact')" class="block w-full text-left px-3 py-2.5 rounded-md text-sm font-medium text-ivory hover:bg-navy-800" data-i18n="nav_contact">Feedback</button>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT AREA -->
+  <main class="flex-1">
+
+    <!-- ==================== PAGE 1: HOME ==================== -->
+    <section id="page-home" class="page-section fade-in">
+      <!-- Hero Section -->
+      <div class="relative bg-navy-900 text-ivory overflow-hidden">
+        <div class="absolute inset-0 opacity-25">
+          <img src="OBJ06 – Kacapuri Gateway.jpg" alt="Kacapuri Gateway" class="w-full h-full object-cover" onerror="this.style.display='none'" />
+          <div class="absolute inset-0 bg-gradient-to-r from-navy-950 via-navy-900/90 to-navy-900/60"></div>
+        </div>
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
+          <div class="max-w-3xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/20 border border-gold-400/40 text-gold-300 text-xs font-medium mb-6">
+              <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+              SALNK3513 · Muzium Kota Kuala Kedah
+            </div>
+            <h1 class="font-serif text-3xl sm:text-4xl md:text-5xl font-bold leading-tight text-ivory mb-6" data-i18n="hero_title">
+              Interactive Bilingual Digital Historical Object Catalogue
+            </h1>
+            <p class="text-base md:text-lg text-ivory/85 leading-relaxed mb-8" data-i18n="hero_intro">
+              Welcome to the Interactive Digital Historical Object Catalogue of Kota Kuala Kedah Museum. This platform introduces selected historical objects and heritage structures through digital photographs, historical descriptions and accessible bilingual information.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="navigateTo('collection')" class="px-6 py-3 rounded-lg bg-gradient-to-r from-gold-400 to-gold-500 text-navy-950 font-semibold shadow-lg hover:from-gold-300 hover:to-gold-400 transition flex items-center gap-2">
+                <span data-i18n="btn_explore">Explore Collection</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+              </button>
+              <button onclick="navigateTo('quiz')" class="px-6 py-3 rounded-lg bg-navy-800/80 border border-gold-400/50 text-ivory font-medium hover:bg-navy-700 transition" data-i18n="btn_take_quiz">
+                Take Historical Quiz (50 Questions)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Stats Strip -->
+      <div class="bg-cream border-b border-gold-500/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+          <div>
+            <div class="font-serif text-2xl md:text-3xl font-bold text-navy-900">10</div>
+            <div class="text-xs text-earth-700 uppercase tracking-wider" data-i18n="stat_objects">Documented Objects</div>
+          </div>
+          <div>
+            <div class="font-serif text-2xl md:text-3xl font-bold text-navy-900">50</div>
+            <div class="text-xs text-earth-700 uppercase tracking-wider" data-i18n="stat_questions">Quiz Questions</div>
+          </div>
+          <div>
+            <div class="font-serif text-2xl md:text-3xl font-bold text-navy-900">2</div>
+            <div class="text-xs text-earth-700 uppercase tracking-wider" data-i18n="stat_langs">Languages (EN / BM)</div>
+          </div>
+          <div>
+            <div class="font-serif text-2xl md:text-3xl font-bold text-navy-900">27 Nov 2026</div>
+            <div class="text-xs text-earth-700 uppercase tracking-wider" data-i18n="stat_visit">Field Visit Date</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Featured Historical Objects -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <div>
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-navy-900" data-i18n="featured_title">Featured Historical Objects</h2>
+            <p class="text-earth-700 mt-1 text-sm md:text-base" data-i18n="featured_sub">Selected highlights from the original field photography conducted on 27 November 2026.</p>
+          </div>
+          <button onclick="navigateTo('collection')" class="text-sm font-semibold text-gold-600 hover:text-navy-900 transition flex items-center gap-1">
+            <span data-i18n="view_all_objects">View all 10 objects</span> →
+          </button>
+        </div>
+        <div id="featuredGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+      </div>
+
+      <!-- Project Objectives -->
+      <div class="bg-navy-900 text-ivory py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center max-w-2xl mx-auto mb-10">
+            <h2 class="font-serif text-2xl md:text-3xl font-bold text-gold-300" data-i18n="obj_section_title">Project Objectives</h2>
+            <div class="gold-divider w-32 mx-auto mt-3"></div>
+          </div>
+          <div id="objectivesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: ABOUT THE PROJECT ==================== -->
+    <section id="page-about" class="page-section hidden fade-in">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-10">
+          <p class="text-xs font-semibold uppercase tracking-widest text-gold-600 mb-2">SALNK3513 · Universiti Utara Malaysia</p>
+          <h1 class="font-serif text-3xl md:text-4xl font-bold text-navy-900" data-i18n="about_title">About the Project</h1>
+          <div class="gold-divider w-40 mt-4"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+          <div class="lg:col-span-2 space-y-6">
+            <div class="bg-white rounded-xl p-6 border border-gold-500/20 shadow-sm">
+              <h2 class="font-serif text-xl font-bold text-navy-900 mb-3" data-i18n="about_bg_title">Project Background</h2>
+              <p class="text-sm md:text-base text-earth-800 leading-relaxed" data-i18n="about_bg_text">
+                This project is Version 2 of the Digital Historical Object Catalogue for Muzium Kota Kuala Kedah, developed for SALNK3513 – IT Application in Applied History at Universiti Utara Malaysia (UUM). Building on Version 1 (hosted on Google Sites), the project group conducted a field visit on 27 November 2026 to document 10 historical objects and heritage structures using original field photography, structured metadata, and reliable historical references.
+              </p>
+            </div>
+            <div class="bg-white rounded-xl p-6 border border-gold-500/20 shadow-sm">
+              <h2 class="font-serif text-xl font-bold text-navy-900 mb-3" data-i18n="about_prob_title">Problem Statement</h2>
+              <p class="text-sm md:text-base text-earth-800 leading-relaxed" data-i18n="about_prob_text">
+                Version 1 successfully introduced the museum's selected objects online, but its presentation was largely static, with limited interactivity, no built-in search or category filtering, no bilingual switching interface, and no self-assessment learning tool. Version 2 addresses these limitations by delivering an engaging, mobile-responsive, and interactive digital museum experience.
+              </p>
+            </div>
+            <div class="bg-white rounded-xl p-6 border border-gold-500/20 shadow-sm">
+              <h2 class="font-serif text-xl font-bold text-navy-900 mb-3" data-i18n="about_scope_title">Project Scope & Original Foundation</h2>
+              <ul class="list-disc list-inside text-sm md:text-base text-earth-800 space-y-1.5" data-i18n="about_scope_list">
+                <li>10 historical objects photographed on 27 November 2026 at Muzium Kota Kuala Kedah.</li>
+                <li>Preserves original Google Sites Version 1 identity and Google Sheets metadata structure.</li>
+                <li>Uses Google Drive for archival photograph storage and official historical references for verification.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="space-y-6">
+            <div class="bg-navy-900 text-ivory rounded-xl p-6 shadow-md">
+              <h3 class="font-serif text-lg font-bold text-gold-300 mb-3" data-i18n="about_users_title">Target Users</h3>
+              <ul class="space-y-2 text-sm text-ivory/90" id="targetUsersList"></ul>
+            </div>
+            <div class="bg-cream rounded-xl p-6 border border-gold-500/30">
+              <h3 class="font-serif text-lg font-bold text-navy-900 mb-3" data-i18n="about_tools_title">Digital Tools Used</h3>
+              <ul class="space-y-2 text-sm text-earth-800">
+                <li>• Google Sites (Version 1 Platform)</li>
+                <li>• Google Sheets (Historical Metadata)</li>
+                <li>• Google Drive (Archival Documentation)</li>
+                <li>• HTML5, Tailwind CSS & JavaScript (Version 2)</li>
+                <li>• QRCode.js (Object QR Generation)</li>
+              </ul>
+            </div>
+            <div class="bg-white rounded-xl p-6 border border-gold-500/20 shadow-sm">
+              <h3 class="font-serif text-lg font-bold text-navy-900 mb-2">Version 1 Reference</h3>
+              <p class="text-xs text-earth-700 mb-3">Original Google Sites project:</p>
+              <a href="https://sites.google.com/view/muziumkotakualakedah/home" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-gold-600 hover:underline break-all">
+                sites.google.com/view/muziumkotakualakedah/home ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Version 1 vs Version 2 Comparison Table -->
+        <div class="bg-white rounded-xl border border-gold-500/30 overflow-hidden shadow-sm">
+          <div class="bg-navy-900 px-6 py-4">
+            <h2 class="font-serif text-xl font-bold text-gold-300" data-i18n="v1v2_title">Version 1 vs. Version 2 Comparison</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-cream text-navy-900 font-semibold border-b border-gold-500/30">
+                <tr>
+                  <th class="px-6 py-3" data-i18n="col_aspect">Aspect</th>
+                  <th class="px-6 py-3">Version 1</th>
+                  <th class="px-6 py-3 text-gold-600">Version 2</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-cream text-earth-800" id="v1v2TableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: HISTORICAL OBJECT COLLECTION ==================== -->
+    <section id="page-collection" class="page-section hidden fade-in">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-widest text-gold-600 mb-2">OBJ01 – OBJ10</p>
+            <h1 class="font-serif text-3xl md:text-4xl font-bold text-navy-900" data-i18n="col_title">Historical Object Collection</h1>
+            <p class="text-earth-700 mt-1 text-sm md:text-base" data-i18n="col_sub">Click any object card to inspect its original photograph, complete 16-field metadata, and QR code.</p>
+          </div>
+          <div class="text-xs bg-cream px-3 py-2 rounded-lg border border-gold-500/30 text-earth-800">
+            <span class="font-semibold text-navy-900" id="objectCountBadge">10</span> <span data-i18n="col_showing">objects displayed</span>
+          </div>
+        </div>
+
+        <!-- Search & Category Filter Controls -->
+        <div class="bg-white rounded-xl p-4 border border-gold-500/30 shadow-sm mb-8 flex flex-col md:flex-row gap-4">
+          <div class="relative flex-1">
+            <svg class="w-5 h-5 text-earth-700/60 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z"/>
+            </svg>
+            <input id="searchInput" type="text" oninput="renderCollection()" placeholder="Search by name, ID, material, or keyword..." class="w-full pl-10 pr-4 py-2.5 rounded-lg border border-cream bg-ivory/60 focus:outline-none focus:ring-2 focus:ring-gold-400 text-sm" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2" id="categoryFilters"></div>
+        </div>
+
+        <!-- Collection Grid -->
+        <div id="collectionGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+        <!-- Empty Search State -->
+        <div id="emptyCollectionState" class="hidden text-center py-16 bg-white rounded-xl border border-dashed border-gold-400">
+          <p class="font-serif text-xl text-navy-900 mb-2" data-i18n="no_results_title">No historical objects found</p>
+          <p class="text-sm text-earth-700 mb-4" data-i18n="no_results_sub">Try clearing your search keyword or switching category filter.</p>
+          <button onclick="resetFilters()" class="px-4 py-2 rounded-lg bg-navy-900 text-gold-300 text-sm font-medium" data-i18n="btn_reset_filters">Reset Filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: HISTORICAL BACKGROUND ==================== -->
+    <section id="page-history" class="page-section hidden fade-in">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-10">
+          <p class="text-xs font-semibold uppercase tracking-widest text-gold-600 mb-2" data-i18n="hist_eyebrow">Heritage & Context</p>
+          <h1 class="font-serif text-3xl md:text-4xl font-bold text-navy-900" data-i18n="hist_title">Historical Background of Kota Kuala Kedah</h1>
+          <div class="gold-divider w-40 mt-4"></div>
+        </div>
+
+        <div class="space-y-6" id="historyContent"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: INTERACTIVE TIMELINE ==================== -->
+    <section id="page-timeline" class="page-section hidden fade-in">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-10 text-center">
+          <p class="text-xs font-semibold uppercase tracking-widest text-gold-600 mb-2" data-i18n="tl_eyebrow">Chronological Journey</p>
+          <h1 class="font-serif text-3xl md:text-4xl font-bold text-navy-900" data-i18n="tl_title">Interactive Historical Timeline</h1>
+          <p class="text-sm md:text-base text-earth-700 mt-2" data-i18n="tl_sub">Click any historical event below to view additional verified explanation.</p>
+        </div>
+
+        <div class="relative border-l-2 border-gold-400 ml-4 md:ml-8 space-y-6" id="timelineContainer"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 6: INTERACTIVE QUIZ (50 QUESTIONS) ==================== -->
+    <section id="page-quiz" class="page-section hidden fade-in">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- Quiz Header -->
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <p class="text-xs font-semibold uppercase tracking-widest text-gold-600 mb-2" data-i18n="quiz_eyebrow">Knowledge Assessment</p>
+          <h1 class="font-serif text-3xl md:text-4xl font-bold text-navy-900" data-i18n="quiz_title">Interactive Historical Quiz</h1>
+          <p class="text-sm md:text-base text-earth-700 mt-2" data-i18n="quiz_sub">Choose any of the 10 historical object categories below. Each category contains exactly 5 multiple-choice questions (50 questions total).</p>
+        </div>
+
+        <!-- Category Selection View -->
+        <div id="quizCategoriesView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+        <!-- Active Quiz Runner View -->
+        <div id="quizRunnerView" class="hidden max-w-3xl mx-auto">
+          <div class="bg-white rounded-2xl border border-gold-500/40 shadow-lg overflow-hidden">
+            <!-- Top Bar -->
+            <div class="bg-navy-900 text-ivory px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-xs text-gold-300 uppercase tracking-wider" id="activeQuizId">OBJ01</div>
+                <h2 class="font-serif text-lg md:text-xl font-bold" id="activeQuizTitle">Katak Puru Cannon Quiz</h2>
+              </div>
+              <button onclick="backToQuizCategories()" class="text-xs px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-gold-300 border border-gold-500/30 transition" data-i18n="btn_back_categories">
+                ← Back to Categories
+              </button>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="bg-cream h-2 w-full">
+              <div id="quizProgressBar" class="bg-gold-500 h-2 transition-all duration-300" style="width: 20%;"></div>
+            </div>
+
+            <!-- Question Body -->
+            <div id="quizQuestionArea" class="p-6 md:p-8">
+              <div class="flex items-center justify-between text-xs font-semibold text-earth-700 mb-4">
+                <span id="quizQuestionCounter">Question 1 of 5</span>
+                <span id="quizScoreLive">Score: 0</span>
+              </div>
+              <h3 id="quizQuestionText" class="font-serif text-xl md:text-2xl text-navy-900 font-semibold leading-snug mb-6"></h3>
+              <div id="quizOptionsList" class="space-y-3"></div>
+
+              <!-- Feedback Box -->
+              <div id="quizFeedbackBox" class="hidden mt-6 p-4 rounded-xl border text-sm"></div>
+
+              <!-- Next Button -->
+              <div class="mt-6 flex justify-end">
+                <button id="quizNextBtn" onclick="nextQuizQuestion()" class="hidden px-6 py-2.5 rounded-lg bg-navy-900 text-gold-300 font-semibold hover:bg-navy-800 transition">
+                  Next Question →
+                </button>
+              </div>
+            </div>
+
+            <!-- Final Score View -->
+            <div id="quizResultArea" class="hidden p-8 text-center">
+              <div class="w-16 h-16 mx-auto rounded-full bg-gold-300/30 border-2 border-gold-500 flex items-center justify-center mb-4">
+                <span class="font-serif text-2xl font-bold text-navy-900" id="quizFinalScoreBadge">5/5</span>
+              </div>
+              <h3 class="font-serif text-2xl font-bold text-navy-900 mb-2" data-i18n="quiz_completed">Quiz Completed!</h3>
+              <p id="quizResultMessage" class="text-sm text-earth-700 mb-6"></p>
+              <div class="flex flex-wrap justify-center gap-3">
+                <button onclick="restartCurrentQuiz()" class="px-5 py-2.5 rounded-lg bg-gold-500 text-navy-950 font-semibold hover:bg-gold-400 transition" data-i18n="btn_restart_quiz">Restart Quiz</button>
+                <button onclick="backToQuizCategories()" class="px-5 py-2.5 rounded-lg bg-navy-900 text-ivory font-medium hover:bg-navy-800 transition" data-i18n="btn_back_categories">← Back to Categories</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 7: REFERENCES ==================== -->
+    <section id="page-references" class="page-section hidden fade-in">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-8">
+          <p class="text-xs font-semibold uppercase tracking-widest text-gold-600 mb-2" data-i18n="ref_eyebrow">Academic Documentation</p>
+          <h1 class="font-serif text-3xl md:text-4xl font-bold text-navy-900" data-i18n="ref_title">Historical References</h1>
+          <div class="gold-divider w-40 mt-4"></div>
+        </div>
+        <div class="space-y-4" id="referencesList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 8: CONTACT & FEEDBACK ==================== -->
+    <section id="page-contact" class="page-section hidden fade-in">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="mb-8">
+          <p class="text-xs font-semibold uppercase tracking-widest text-gold-600 mb-2">SALNK3513 · UUM</p>
+          <h1 class="font-serif text-3xl md:text-4xl font-bold text-navy-900" data-i18n="contact_title">Contact & Feedback</h1>
+          <p class="text-sm md:text-base text-earth-700 mt-1" data-i18n="contact_sub">Share your feedback or suggestions to help improve this digital historical catalogue.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="bg-navy-900 text-ivory rounded-xl p-6 space-y-4">
+            <h3 class="font-serif text-lg font-bold text-gold-300" data-i18n="contact_info_title">Project Information</h3>
+            <div class="text-xs space-y-2 text-ivory/85">
+              <p><strong class="text-gold-300">Course:</strong><br/>SALNK3513 – IT Application in Applied History</p>
+              <p><strong class="text-gold-300">University:</strong><br/>Universiti Utara Malaysia (UUM)</p>
+              <p><strong class="text-gold-300">Field Visit:</strong><br/>Muzium Kota Kuala Kedah (27 November 2026)</p>
+              <p><strong class="text-gold-300">Email:</strong><br/>[project-group-email@uum.edu.my]</p>
+            </div>
+          </div>
+
+          <form onsubmit="submitFeedback(event)" class="md:col-span-2 bg-white rounded-xl p-6 border border-gold-500/30 shadow-sm space-y-4">
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-1" data-i18n="form_name">Your Name</label>
+              <input type="text" required id="fbName" class="w-full px-3 py-2 rounded-lg border border-cream bg-ivory/60 focus:outline-none focus:ring-2 focus:ring-gold-400 text-sm" placeholder="e.g. Aina Sofea" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-1" data-i18n="form_role">Visitor Category</label>
+              <select id="fbRole" class="w-full px-3 py-2 rounded-lg border border-cream bg-ivory/60 focus:outline-none focus:ring-2 focus:ring-gold-400 text-sm">
+                <option>University Student</option>
+                <option>Museum Visitor</option>
+                <option>Researcher</option>
+                <option>General Public</option>
+                <option>History Enthusiast</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-navy-900 mb-1" data-i18n="form_msg">Feedback / Suggestions for Improvement</label>
+              <textarea required id="fbMsg" rows="4" class="w-full px-3 py-2 rounded-lg border border-cream bg-ivory/60 focus:outline-none focus:ring-2 focus:ring-gold-400 text-sm" placeholder="Share your thoughts on usability, historical information, or quiz features..."></textarea>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-lg bg-navy-900 text-gold-300 font-semibold text-sm hover:bg-navy-800 transition" data-i18n="btn_submit_fb">Submit Feedback</button>
+            <div id="feedbackConfirmation" class="hidden p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== OBJECT DETAIL MODAL ==================== -->
+  <div id="objectModal" class="hidden fixed inset-0 z-50 bg-navy-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-ivory rounded-2xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-gold-500/40 relative fade-in">
+      <!-- Sticky Top Bar -->
+      <div class="sticky top-0 z-10 bg-navy-900 text-ivory px-5 py-3.5 flex items-center justify-between border-b border-gold-500/40">
+        <div class="flex items-center gap-2">
+          <span id="modalObjId" class="px-2 py-0.5 rounded bg-gold-500 text-navy-950 text-xs font-bold">OBJ01</span>
+          <span id="modalObjStatus" class="px-2 py-0.5 rounded bg-navy-800 border border-gold-400/40 text-gold-300 text-xs">Partially Verified</span>
+        </div>
+        <button onclick="closeObjectModal()" class="text-ivory/80 hover:text-gold-300 text-sm font-medium flex items-center gap-1">
+          <span data-i18n="btn_back_collection">Back to Collection</span> ✕
+        </button>
+      </div>
+
+      <div class="p-5 sm:p-7 space-y-6">
+        <!-- Photo + Headline -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <div>
+            <div class="relative rounded-xl overflow-hidden bg-navy-900/5 border border-gold-500/30 cursor-zoom-in group" onclick="openLightbox(currentModalIndex)">
+              <img id="modalObjImg" src="" alt="" class="w-full h-64 sm:h-72 object-cover group-hover:scale-105 transition duration-300" />
+              <div class="absolute bottom-2 right-2 bg-navy-950/75 text-gold-300 text-[11px] px-2.5 py-1 rounded-full flex items-center gap-1">
+                🔍 <span data-i18n="click_enlarge">Click to enlarge</span>
+              </div>
+            </div>
+            <p id="modalImgCaption" class="text-xs text-earth-700 mt-2 italic text-center"></p>
+          </div>
+          <div class="space-y-3">
+            <h2 id="modalObjTitleEn" class="font-serif text-2xl sm:text-3xl font-bold text-navy-900 leading-tight"></h2>
+            <p id="modalObjTitleMs" class="text-base font-medium text-gold-600 italic"></p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <span id="modalObjCategory" class="px-2.5 py-1 rounded-full bg-cream border border-gold-500/30 text-xs font-medium text-navy-900"></span>
+              <span id="modalObjPeriod" class="px-2.5 py-1 rounded-full bg-navy-900 text-gold-300 text-xs font-medium"></span>
+            </div>
+            <p id="modalObjBg" class="text-sm text-earth-800 leading-relaxed pt-2"></p>
+            <div class="flex flex-wrap gap-2 pt-2">
+              <button onclick="openQrModal(currentModalIndex)" class="px-3.5 py-2 rounded-lg bg-navy-900 text-gold-300 text-xs font-semibold hover:bg-navy-800 transition flex items-center gap-1.5">
+                📱 <span data-i18n="btn_view_qr">View QR Code</span>
+              </button>
+              <button onclick="jumpToObjectQuiz(currentModalIndex)" class="px-3.5 py-2 rounded-lg bg-gold-500 text-navy-950 text-xs font-semibold hover:bg-gold-400 transition flex items-center gap-1.5">
+                📝 <span data-i18n="btn_take_obj_quiz">Take 5-Question Quiz</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete 16-Field Metadata Table -->
+        <div class="bg-white rounded-xl border border-gold-500/30 overflow-hidden">
+          <div class="bg-cream px-4 py-2.5 border-b border-gold-500/30 font-serif font-bold text-navy-900 text-sm" data-i18n="metadata_heading">
+            Complete Object Metadata (16 Fields)
+          </div>
+          <div class="divide-y divide-cream text-xs sm:text-sm" id="modalMetadataRows"></div>
+        </div>
+
+        <div class="flex justify-between items-center pt-2">
+          <button onclick="navigateModal(-1)" class="px-4 py-2 rounded-lg border border-gold-500/40 text-navy-900 text-xs font-semibold hover:bg-cream transition">← Previous</button>
+          <button onclick="closeObjectModal()" class="px-4 py-2 rounded-lg bg-navy-900 text-ivory text-xs font-semibold hover:bg-navy-800 transition" data-i18n="btn_back_collection">Back to Collection</button>
+          <button onclick="navigateModal(1)" class="px-4 py-2 rounded-lg border border-gold-500/40 text-navy-900 text-xs font-semibold hover:bg-cream transition">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FULLSCREEN IMAGE LIGHTBOX ==================== -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-[60] bg-black/95 flex flex-col items-center justify-center p-4">
+    <button onclick="closeLightbox()" class="absolute top-4 right-4 text-white/80 hover:text-gold-300 text-2xl font-bold px-3 py-1">✕</button>
+    <button onclick="navigateLightbox(-1)" class="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/25 text-white w-10 h-10 rounded-full flex items-center justify-center text-xl">‹</button>
+    <button onclick="navigateLightbox(1)" class="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 bg-white/10 hover:bg-white/25 text-white w-10 h-10 rounded-full flex items-center justify-center text-xl">›</button>
+    <img id="lightboxImg" src="" alt="" class="max-h-[80vh] max-w-[92vw] object-contain rounded-lg shadow-2xl" />
+    <div id="lightboxCaption" class="text-ivory/90 text-sm mt-4 text-center max-w-2xl"></div>
+  </div>
+
+  <!-- ==================== QR CODE MODAL ==================== -->
+  <div id="qrModal" class="hidden fixed inset-0 z-[60] bg-navy-950/85 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border border-gold-500/40">
+      <h3 class="font-serif text-lg font-bold text-navy-900 mb-1" id="qrObjTitle">Object QR Code</h3>
+      <p class="text-xs text-earth-700 mb-4" data-i18n="qr_desc">Scan to open this object's direct anchor link in the published catalogue.</p>
+      <div id="qrCanvas" class="flex justify-center p-4 bg-ivory rounded-xl border border-cream mb-3"></div>
+      <p id="qrUrlPreview" class="text-[10px] text-earth-700 break-all mb-4"></p>
+      <button onclick="closeQrModal()" class="w-full py-2 rounded-lg bg-navy-900 text-gold-300 text-sm font-semibold hover:bg-navy-800 transition" data-i18n="btn_close">Close</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-navy-950 text-ivory/75 border-t border-gold-500/30 py-8 px-4">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4 text-xs">
+      <div>
+        <div class="font-serif text-gold-300 text-sm font-semibold">Muzium Kota Kuala Kedah – Digital Historical Object Catalogue (V2)</div>
+        <div>SALNK3513 – IT Application in Applied History · Universiti Utara Malaysia (UUM)</div>
+      </div>
+      <div class="text-center md:text-right">
+        <div>Field Photography: Group Members (27 November 2026)</div>
+        <div class="text-ivory/50">Permission for public publication to be confirmed.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== JAVASCRIPT DATA & LOGIC ==================== -->
+  <script>
+    // 1. UI TRANSLATION DICTIONARY (EN / BM)
+    const I18N = {
+      en: {
+        banner_version: "Version 2.0 · Interactive Bilingual Digital Catalogue",
+        nav_subtitle: "Digital Historical Catalogue",
+        nav_home: "Home",
+        nav_about: "About",
+        nav_collection: "Collection",
+        nav_history: "History",
+        nav_timeline: "Timeline",
+        nav_quiz: "Quiz",
+        nav_references: "References",
+        nav_contact: "Feedback",
+        hero_title: "Interactive Bilingual Digital Historical Object Catalogue",
+        hero_intro: "Welcome to the Interactive Digital Historical Object Catalogue of Kota Kuala Kedah Museum. This platform introduces selected historical objects and heritage structures through digital photographs, historical descriptions and accessible bilingual information.",
+        btn_explore: "Explore Collection",
+        btn_take_quiz: "Take Historical Quiz (50 Questions)",
+        stat_objects: "Documented Objects",
+        stat_questions: "Quiz Questions",
+        stat_langs: "Languages (EN / BM)",
+        stat_visit: "Field Visit Date",
+        featured_title: "Featured Historical Objects",
+        featured_sub: "Selected highlights from the original field photography conducted on 27 November 2026.",
+        view_all_objects: "View all 10 objects",
+        obj_section_title: "Project Objectives",
+        about_title: "About the Project",
+        about_bg_title: "Project Background",
+        about_bg_text: "This project is Version 2 of the Digital Historical Object Catalogue for Muzium Kota Kuala Kedah, developed for SALNK3513 – IT Application in Applied History at Universiti Utara Malaysia (UUM). Building on Version 1 (hosted on Google Sites), the project group conducted a field visit on 27 November 2026 to document 10 historical objects and heritage structures using original field photography, structured metadata, and reliable historical references.",
+        about_prob_title: "Problem Statement",
+        about_prob_text: "Version 1 successfully introduced the museum's selected objects online, but its presentation was largely static, with limited interactivity, no built-in search or category filtering, no bilingual switching interface, and no self-assessment learning tool. Version 2 addresses these limitations by delivering an engaging, mobile-responsive, and interactive digital museum experience.",
+        about_scope_title: "Project Scope & Original Foundation",
+        about_users_title: "Target Users",
+        about_tools_title: "Digital Tools Used",
+        v1v2_title: "Version 1 vs. Version 2 Comparison",
+        col_aspect: "Aspect",
+        col_title: "Historical Object Collection",
+        col_sub: "Click any object card to inspect its original photograph, complete 16-field metadata, and QR code.",
+        col_showing: "objects displayed",
+        no_results_title: "No historical objects found",
+        no_results_sub: "Try clearing your search keyword or switching category filter.",
+        btn_reset_filters: "Reset Filters",
+        hist_eyebrow: "Heritage & Context",
+        hist_title: "Historical Background of Kota Kuala Kedah",
+        tl_eyebrow: "Chronological Journey",
+        tl_title: "Interactive Historical Timeline",
+        tl_sub: "Click any historical event below to view additional verified explanation.",
+        quiz_eyebrow: "Knowledge Assessment",
+        quiz_title: "Interactive Historical Quiz",
+        quiz_sub: "Choose any of the 10 historical object categories below. Each category contains exactly 5 multiple-choice questions (50 questions total).",
+        btn_back_categories: "← Back to Categories",
+        quiz_completed: "Quiz Completed!",
+        btn_restart_quiz: "Restart Quiz",
+        ref_eyebrow: "Academic Documentation",
+        ref_title: "Historical References",
+        contact_title: "Contact & Feedback",
+        contact_sub: "Share your feedback or suggestions to help improve this digital historical catalogue.",
+        contact_info_title: "Project Information",
+        form_name: "Your Name",
+        form_role: "Visitor Category",
+        form_msg: "Feedback / Suggestions for Improvement",
+        btn_submit_fb: "Submit Feedback",
+        btn_back_collection: "Back to Collection",
+        click_enlarge: "Click to enlarge",
+        btn_view_qr: "View QR Code",
+        btn_take_obj_quiz: "Take 5-Question Quiz",
+        metadata_heading: "Complete Object Metadata (16 Fields)",
+        qr_desc: "Scan to open this object's direct anchor link in the published catalogue.",
+        btn_close: "Close"
+      },
+      ms: {
+        banner_version: "Versi 2.0 · Katalog Digital Dwibahasa Interaktif",
+        nav_subtitle: "Katalog Digital Sejarah",
+        nav_home: "Utama",
+        nav_about: "Mengenai",
+        nav_collection: "Koleksi",
+        nav_history: "Sejarah",
+        nav_timeline: "Garis Masa",
+        nav_quiz: "Kuiz",
+        nav_references: "Rujukan",
+        nav_contact: "Maklum Balas",
+        hero_title: "Katalog Digital Interaktif Objek Sejarah Dwibahasa",
+        hero_intro: "Selamat datang ke Katalog Digital Interaktif Objek Sejarah Muzium Kota Kuala Kedah. Platform ini memperkenalkan objek sejarah dan struktur warisan terpilih melalui gambar digital, penerangan sejarah dan maklumat dwibahasa yang mudah diakses.",
+        btn_explore: "Terokai Koleksi",
+        btn_take_quiz: "Jawab Kuiz Sejarah (50 Soalan)",
+        stat_objects: "Objek Didokumenkan",
+        stat_questions: "Soalan Kuiz",
+        stat_langs: "Bahasa (EN / BM)",
+        stat_visit: "Tarikh Lawatan Lapangan",
+        featured_title: "Objek Sejarah Pilihan",
+        featured_sub: "Sorotan terpilih daripada gambar lapangan asal yang diambil pada 27 November 2026.",
+        view_all_objects: "Lihat semua 10 objek",
+        obj_section_title: "Objektif Projek",
+        about_title: "Mengenai Projek",
+        about_bg_title: "Latar Belakang Projek",
+        about_bg_text: "Projek ini merupakan Versi 2 bagi Katalog Digital Objek Sejarah Muzium Kota Kuala Kedah yang dibangunkan untuk kursus SALNK3513 – Aplikasi IT dalam Sejarah Gunaan di Universiti Utara Malaysia (UUM). Berasaskan Versi 1 di Google Sites, kumpulan projek telah menjalankan lawatan lapangan pada 27 November 2026 untuk mendokumentasikan 10 objek sejarah dan struktur warisan.",
+        about_prob_title: "Pernyataan Masalah",
+        about_prob_text: "Versi 1 berjaya memperkenalkan objek terpilih secara dalam talian, namun paparannya masih statik dengan interaksi terhad, tiada carian atau penapisan kategori, tiada penukar bahasa dwibahasa, serta tiada kuiz pembelajaran kendiri.",
+        about_scope_title: "Skop Projek & Asas Asal",
+        about_users_title: "Pengguna Sasaran",
+        about_tools_title: "Alatan Digital Digunakan",
+        v1v2_title: "Perbandingan Versi 1 dan Versi 2",
+        col_aspect: "Aspek",
+        col_title: "Koleksi Objek Sejarah",
+        col_sub: "Klik mana-mana kad objek untuk melihat gambar asal, metadata lengkap 16 medan, dan kod QR.",
+        col_showing: "objek dipaparkan",
+        no_results_title: "Tiada objek sejarah dijumpai",
+        no_results_sub: "Cuba kosongkan kata kunci carian atau tukar penapis kategori.",
+        btn_reset_filters: "Tetapkan Semula Penapis",
+        hist_eyebrow: "Warisan & Konteks",
+        hist_title: "Latar Belakang Sejarah Kota Kuala Kedah",
+        tl_eyebrow: "Perjalanan Kronologi",
+        tl_title: "Garis Masa Sejarah Interaktif",
+        tl_sub: "Klik mana-mana peristiwa sejarah di bawah untuk melihat penerangan tambahan yang disahkan.",
+        quiz_eyebrow: "Penilaian Pengetahuan",
+        quiz_title: "Kuiz Sejarah Interaktif",
+        quiz_sub: "Pilih mana-mana daripada 10 kategori objek sejarah di bawah. Setiap kategori mengandungi tepat 5 soalan aneka pilihan (50 soalan keseluruhan).",
+        btn_back_categories: "← Kembali ke Kategori",
+        quiz_completed: "Kuiz Selesai!",
+        btn_restart_quiz: "Ulang Kuiz",
+        ref_eyebrow: "Dokumentasi Akademik",
+        ref_title: "Rujukan Sejarah",
+        contact_title: "Hubungi & Maklum Balas",
+        contact_sub: "Kongsi maklum balas atau cadangan anda untuk membantu menambah baik katalog sejarah digital ini.",
+        contact_info_title: "Maklumat Projek",
+        form_name: "Nama Anda",
+        form_role: "Kategori Pelawat",
+        form_msg: "Maklum Balas / Cadangan Penambahbaikan",
+        btn_submit_fb: "Hantar Maklum Balas",
+        btn_back_collection: "Kembali ke Koleksi",
+        click_enlarge: "Klik untuk besarkan",
+        btn_view_qr: "Lihat Kod QR",
+        btn_take_obj_quiz: "Jawab Kuiz 5 Soalan",
+        metadata_heading: "Metadata Lengkap Objek (16 Medan)",
+        qr_desc: "Imbas untuk membuka pautan terus objek ini dalam katalog yang diterbitkan.",
+        btn_close: "Tutup"
+      }
+    };
+
+    // 2. COMPLETE 10 HISTORICAL OBJECTS WITH 16 METADATA FIELDS
+    const OBJECTS = [
+      {
+        id: "OBJ01",
+        filename: "OBJ01 – Katak Puru Cannon.jpg",
+        nameEn: "Katak Puru Cannon",
+        nameMs: "Meriam Katak Puru",
+        altName: "Replica of Dutch-Made Cannon 1610 / Meriam Belanda 1610",
+        period: "17th Century (1610)",
+        category: "Artillery",
+        categoryMs: "Artileri",
+        material: "Iron / Cast metal on wooden carriage",
+        descEn: "A weathered historical cannon mounted on a dark wooden two-wheeled carriage resting on a tiled plinth, accompanied by a bilingual museum plaque noting the date 1610.",
+        descMs: "Sepucuk meriam bersejarah yang diletakkan di atas pedati kayu beroda dua di atas pelantar berjubin, disertakan papan maklumat dwibahasa muzium yang mencatatkan tahun 1610.",
+        bgEn: "Historical cannons at Kota Kuala Kedah reflect the fort's strategic defensive role overlooking the mouth of the Kedah River against naval threats.",
+        bgMs: "Meriam-meriam bersejarah di Kota Kuala Kedah mencerminkan peranan pertahanan strategik kota yang mengawal muara Sungai Kedah daripada ancaman laut.",
+        sigEn: "Illustrates maritime defence technology and the historical presence of European-style artillery in the Malay Peninsula during the early 17th century.",
+        sigMs: "Menggambarkan teknologi pertahanan maritim dan kehadiran artileri gaya Eropah di Semenanjung Tanah Melayu pada awal abad ke-17.",
+        location: "Fort Courtyard, Muzium Kota Kuala Kedah",
+        status: "Partially Verified"
+      },
+      {
+        id: "OBJ02",
+        filename: "OBJ02 – Lighthouse.jpg",
+        nameEn: "Lighthouse",
+        nameMs: "Rumah Api",
+        altName: "Kuala Kedah Lighthouse",
+        period: "British Era (Late 19th Century)",
+        category: "Structure",
+        categoryMs: "Struktur",
+        material: "Brick, lime plaster, and metal lantern housing",
+        descEn: "A tall, tapered whitewashed cylindrical tower with small arched windows, a metal balcony rail at the top, and a tall lightning rod rising above the coastal fort.",
+        descMs: "Sebuah menara silinder tirus bercat putih yang tinggi dengan tingkap melengkung kecil, pagar balkoni logam di bahagian atas, dan penebat kilat di perkarangan kota pesisir.",
+        bgEn: "Constructed as a navigational aid at the entrance of the Kedah River to guide ships safely into the busy Kuala Kedah harbour.",
+        bgMs: "Dibina sebagai alat bantuan pelayaran di muara Sungai Kedah bagi memandu kapal masuk dengan selamat ke pelabuhan Kuala Kedah.",
+        sigEn: "Demonstrates Kuala Kedah's enduring importance as a maritime gateway and trading port connecting the Straits of Malacca to the hinterland.",
+        sigMs: "Menunjukkan kepentingan berterusan Kuala Kedah sebagai pintu gerbang maritim dan pelabuhan perdagangan di Selat Melaka.",
+        location: "Within Fort Grounds, Muzium Kota Kuala Kedah",
+        status: "Verified"
+      },
+      {
+        id: "OBJ03",
+        filename: "OBJ03 – British Gateway.jpg",
+        nameEn: "British Gateway",
+        nameMs: "Pintu Gerbang British",
+        altName: "Pintu Gerbang British Kota Kuala Kedah",
+        period: "British Era",
+        category: "Architecture",
+        categoryMs: "Seni Bina",
+        material: "Brick and whitewashed lime plaster",
+        descEn: "A prominent whitewashed arched gateway featuring tiered curved gables, decorative pilasters, small ventilation openings, and flanking display cannons.",
+        descMs: "Sebuah pintu gerbang melengkung bercat putih dengan bumbung bertebing bertingkat, tiang hiasan, bukaan pengudaraan kecil, dan meriam pameran di kedua-dua belah.",
+        bgEn: "Associated with the administrative and architectural alterations made during the British colonial presence at Kuala Kedah Fort.",
+        bgMs: "Berkaitan dengan perubahan pentadbiran dan seni bina yang dilakukan semasa kehadiran kolonial British di Kota Kuala Kedah.",
+        sigEn: "Serves as an iconic visual landmark representing the layered colonial and local heritage of Kota Kuala Kedah.",
+        sigMs: "Berfungsi sebagai mercu tanda visual ikonik yang melambangkan lapisan warisan kolonial dan tempatan di Kota Kuala Kedah.",
+        location: "Main Entrance Zone, Muzium Kota Kuala Kedah",
+        status: "Partially Verified"
+      },
+      {
+        id: "OBJ04",
+        filename: "OBJ04 – Small Cannon.jpg",
+        nameEn: "Small Cannon",
+        nameMs: "Meriam Kecil",
+        altName: "Lela / Decorative Small Cannon",
+        period: "Pre-colonial / Colonial Era",
+        category: "Artillery",
+        categoryMs: "Artileri",
+        material: "Bronze / Cast metal with wooden truck carriage",
+        descEn: "A compact, ornate metal cannon barrel featuring relief bands, dolphin-style lifting handles, and a wooden wheeled carriage displayed on a red museum plinth.",
+        descMs: "Laras meriam logam padat berukir dengan jalur timbul, pemegang berbentuk ikan lumba-lumba, dan pedati kayu beroda yang dipamerkan di atas pelantar merah.",
+        bgEn: "Smaller cannons were widely deployed on forts and vessels in the Malay world for close-range defence and ceremonial signalling.",
+        bgMs: "Meriam bersaiz kecil digunakan secara meluas di kota dan kapal di alam Melayu untuk pertahanan jarak dekat dan isyarat istiadat.",
+        sigEn: "Highlights the craftsmanship of historical metal casting and the diversity of armaments used around Kuala Kedah.",
+        sigMs: "Menonjolkan kehalusan pertukangan tuangan logam bersejarah serta kepelbagaian senjata di Kota Kuala Kedah.",
+        location: "Museum Gallery, Muzium Kota Kuala Kedah",
+        status: "Partially Verified"
+      },
+      {
+        id: "OBJ05",
+        filename: "OBJ05 – Cannonball.jpg",
+        nameEn: "Cannonball",
+        nameMs: "Peluru Meriam",
+        altName: "Iron Shot / Peluru Besi",
+        period: "17th–19th Century",
+        category: "Artillery",
+        categoryMs: "Artileri",
+        material: "Solid cast iron",
+        descEn: "A dense, spherical dark iron projectile showing surface pitting and patina from age, documented alongside a metric scale ruler.",
+        descMs: "Sebiji peluru bulat besi tuang gelap yang padat dengan kesan hakisan permukaan akibat usia, didokumentasikan bersama pembaris skala metrik.",
+        bgEn: "Solid iron cannonballs were the standard ammunition fired by muzzle-loading fort cannons during naval engagements and sieges.",
+        bgMs: "Peluru besi padu merupakan peluru standard yang digunakan oleh meriam kota semasa pertempuran laut dan pengepungan.",
+        sigEn: "Provides tangible archaeological evidence of Kota Kuala Kedah's military history and defensive engagements.",
+        sigMs: "Memberi bukti arkeologi nyata tentang sejarah ketenteraan dan pertempuran pertahanan Kota Kuala Kedah.",
+        location: "Archival Collection, Muzium Kota Kuala Kedah",
+        status: "Verified"
+      },
+      {
+        id: "OBJ06",
+        filename: "OBJ06 – Kacapuri Gateway.jpg",
+        nameEn: "Kacapuri Gateway",
+        nameMs: "Pintu Gerbang Kacapuri",
+        altName: "Pintu Gerbang Kacapuri",
+        period: "18th Century (Rebuilt)",
+        category: "Architecture",
+        categoryMs: "Seni Bina",
+        material: "Brick, lime mortar, and timber gate",
+        descEn: "A historic arched gateway with a curved whitewashed pediment flanked by red-brick perimeter walls, wooden double doors, and flagpoles.",
+        descMs: "Pintu gerbang melengkung bersejarah dengan pediment putih melengkung yang diapit oleh tembok bata merah, pintu kayu berkembar, dan tiang bendera.",
+        bgEn: "Kacapuri Gateway is one of the best-known entrances of Kota Kuala Kedah Fort, reflecting traditional and regional architectural influences adapted for fortification.",
+        bgMs: "Pintu Gerbang Kacapuri ialah salah satu pintu masuk paling terkenal di Kota Kuala Kedah yang mencerminkan pengaruh seni bina tradisional bagi tujuan pertahanan.",
+        sigEn: "Stands as a central symbol of Kedah's royal and defensive heritage preserved by the Department of Museums Malaysia.",
+        sigMs: "Menjadi simbol utama warisan diraja dan pertahanan negeri Kedah yang dipelihara oleh Jabatan Muzium Malaysia.",
+        location: "Eastern Perimeter Wall, Muzium Kota Kuala Kedah",
+        status: "Verified"
+      },
+      {
+        id: "OBJ07",
+        filename: "OBJ07 – Ceramics.jpg",
+        nameEn: "Ceramics",
+        nameMs: "Seramik",
+        altName: "Archaeological Pottery Shards & Vessels",
+        period: "17th–19th Century",
+        category: "Artefact",
+        categoryMs: "Artifak",
+        material: "Earthenware / Glazed ceramic",
+        descEn: "A museum display featuring terracotta vessels, patterned spouted jars, and glazed ceramic fragments with painted motifs.",
+        descMs: "Pameran muzium yang menampilkan bekas tembikar tanah liat, kendi bercorak, dan serpihan seramik berlapis dengan motif lukisan.",
+        bgEn: "Ceramics excavated and preserved in Kuala Kedah testify to vibrant domestic life and long-distance maritime trade networks.",
+        bgMs: "Seramik yang ditemui dan dipelihara di Kuala Kedah membuktikan kehidupan harian serta jaringan perdagangan maritim jarak jauh.",
+        sigEn: "Demonstrates Kuala Kedah's role as an international entrepôt connecting Malay, Chinese, Indian, and European merchants.",
+        sigMs: "Membuktikan peranan Kuala Kedah sebagai pelabuhan entrepot yang menghubungkan pedagang Melayu, China, India, dan Eropah.",
+        location: "Museum Gallery, Muzium Kota Kuala Kedah",
+        status: "Partially Verified"
+      },
+      {
+        id: "OBJ08",
+        filename: "OBJ08 – Building Remains.jpg",
+        nameEn: "Building Remains",
+        nameMs: "Tapak Bangunan",
+        altName: "Fort Foundation Ruins",
+        period: "18th–19th Century",
+        category: "Structure",
+        categoryMs: "Struktur",
+        material: "Fired clay brick and mortar",
+        descEn: "Low exposed brick foundation walls delineating former interior compartments and walkways positioned directly beside the Kedah River.",
+        descMs: "Dinding asas bata rendah yang terdedah, menandakan bekas ruang dalaman dan laluan yang terletak bersebelahan Sungai Kedah.",
+        bgEn: "These excavated brick foundations mark the footprints of former administrative, storage, or residential buildings inside the fort complex.",
+        bgMs: "Asas bata yang diekskavasi ini menandakan tapak bekas bangunan pentadbiran, stor, atau kediaman di dalam kompleks kota.",
+        sigEn: "Helps historians and visitors reconstruct the spatial layout and daily operations of the historic riverfront fort.",
+        sigMs: "Membantu sejarawan dan pelawat membina semula susun atur ruang serta operasi harian kota bersejarah di tepi sungai ini.",
+        location: "Riverside Zone, Muzium Kota Kuala Kedah",
+        status: "Partially Verified"
+      },
+      {
+        id: "OBJ09",
+        filename: "OBJ09 – British Cannon.jpg",
+        nameEn: "British Cannon",
+        nameMs: "Meriam British",
+        altName: "Meriam British Kota Kuala Kedah",
+        period: "19th Century",
+        category: "Artillery",
+        categoryMs: "Artileri",
+        material: "Cast iron barrel on metal/wooden spoked carriage",
+        descEn: "A heavily patinated iron cannon barrel mounted at an elevated angle on a high-wheeled field carriage resting on the fort lawn.",
+        descMs: "Laras meriam besi berkarat sejarah yang dipasang pada sudut menaik di atas pedati beroda tinggi di kawasan rumput kota.",
+        bgEn: "Represents the British colonial defensive presence and military technology deployed in the Straits region during the 19th century.",
+        bgMs: "Mewakili kehadiran pertahanan kolonial British dan teknologi ketenteraan yang digunakan di rantau Selat pada abad ke-19.",
+        sigEn: "Provides visual contrast between earlier regional cannons and 19th-century European field artillery.",
+        sigMs: "Memberi perbandingan visual antara meriam serantau terdahulu dengan artileri medan Eropah abad ke-19.",
+        location: "Fort Lawn, Muzium Kota Kuala Kedah",
+        status: "Partially Verified"
+      },
+      {
+        id: "OBJ10",
+        filename: "OBJ10 – Original Fort Bricks.jpg",
+        nameEn: "Original Fort Bricks",
+        nameMs: "Batu Bata Asal Kota",
+        altName: "Original Brick Rampart Wall",
+        period: "18th Century (1771–1780)",
+        category: "Architecture",
+        categoryMs: "Seni Bina",
+        material: "Hand-fired red clay brick and lime mortar",
+        descEn: "A tall, weathered perimeter wall built from layered red clay bricks with square drainage weep-holes and wooden benches aligned along its base.",
+        descMs: "Tembok sempadan tinggi yang dibina daripada susunan bata tanah liat merah dengan lubang saliran segi empat dan bangku kayu di dasarnya.",
+        bgEn: "The masonry walls of Kota Kuala Kedah Fort were constructed to withstand cannon fire and protect the strategic river mouth.",
+        bgMs: "Tembok batu Kota Kuala Kedah dibina untuk menahan tembakan meriam dan melindungi muara sungai yang strategik.",
+        sigEn: "One of the most intact surviving examples of 18th-century brick fortification architecture in northern Peninsular Malaysia.",
+        sigMs: "Salah satu contoh seni bina kubu bata abad ke-18 yang paling utuh di utara Semenanjung Malaysia.",
+        location: "Perimeter Wall, Muzium Kota Kuala Kedah",
+        status: "Verified"
+      }
+    ];
+
+    // 3. 50 VERIFIED QUIZ QUESTIONS (5 PER OBJECT)
+    const QUIZ_BANK = {
+      OBJ01: [
+        { q: "What is the Malay name of OBJ01?", o: ["Meriam Katak Puru", "Meriam British", "Meriam Kecil", "Rumah Api"], a: 0, exp: "OBJ01 is documented as Meriam Katak Puru (Katak Puru Cannon)." },
+        { q: "Which year is displayed on the plaque near the Katak Puru Cannon?", o: ["1511", "1610", "1780", "1821"], a: 1, exp: "The museum plaque displays the date 1610 for the replica Dutch-made cannon." },
+        { q: "What material is the cannon barrel made of?", o: ["Marble", "Iron / cast metal", "Terracotta", "Timber"], a: 1, exp: "The cannon barrel is made of iron/cast metal mounted on a wooden carriage." },
+        { q: "What was the main role of cannons at Kota Kuala Kedah?", o: ["Decorating rice fields", "Defending the river mouth", "Measuring rainfall", "Lighting ships"], a: 1, exp: "Fort cannons protected the strategic entrance of the Kedah River from naval threats." },
+        { q: "Where is OBJ01 located?", o: ["Fort Courtyard", "Inside the Lighthouse", "Top of the Gateway", "Outside Kedah"], a: 0, exp: "OBJ01 is displayed in the Fort Courtyard of Muzium Kota Kuala Kedah." }
+      ],
+      OBJ02: [
+        { q: "What is the English name of Rumah Api?", o: ["Watchtower", "Lighthouse", "Bell Tower", "Gateway"], a: 1, exp: "Rumah Api translates to Lighthouse." },
+        { q: "What was the primary function of the Kuala Kedah Lighthouse?", o: ["Storing grain", "Guiding ships into the harbour", "Firing cannonballs", "Holding prisoners"], a: 1, exp: "The lighthouse acted as a navigational aid for ships entering the Kedah River." },
+        { q: "Which historical era is the lighthouse associated with?", o: ["Stone Age", "British Era", "Modern 21st Century", "Paleolithic"], a: 1, exp: "The lighthouse dates to the British Era (late 19th century)." },
+        { q: "What shape best describes the lighthouse structure?", o: ["Square pyramid", "Tapered whitewashed cylinder", "Low flat bunker", "Wooden stilt house"], a: 1, exp: "It is a tall, tapered whitewashed cylindrical tower." },
+        { q: "Which waterway does the lighthouse help vessels navigate?", o: ["Pahang River", "Kedah River", "Rajang River", "Kelantan River"], a: 1, exp: "It guides maritime traffic at the mouth of the Kedah River." }
+      ],
+      OBJ03: [
+        { q: "What is the Malay name of OBJ03?", o: ["Pintu Gerbang British", "Pintu Gerbang Kacapuri", "Tapak Bangunan", "Batu Bata Asal Kota"], a: 0, exp: "OBJ03 is Pintu Gerbang British (British Gateway)." },
+        { q: "Which architectural feature defines the center of the British Gateway?", o: ["Wooden drawbridge", "Large arched opening", "Glass dome", "Bamboo roof"], a: 1, exp: "The gateway features a prominent central arched opening." },
+        { q: "What colour is the exterior plaster of the British Gateway?", o: ["Bright red", "Whitewashed", "Dark blue", "Green"], a: 1, exp: "It is finished in whitewashed lime plaster." },
+        { q: "What flanks the front base of the British Gateway?", o: ["Two display cannons", "Two fountains", "Two statues", "Two boats"], a: 0, exp: "Two display cannons flank the base of the gateway." },
+        { q: "What period is associated with the British Gateway?", o: ["Prehistoric Era", "British Era", "Medieval Europe", "Ming Dynasty"], a: 1, exp: "It reflects British colonial architectural alterations at the fort." }
+      ],
+      OBJ04: [
+        { q: "What is the Malay name of the Small Cannon (OBJ04)?", o: ["Meriam Kecil", "Peluru Meriam", "Seramik", "Meriam British"], a: 0, exp: "OBJ04 is Meriam Kecil (Small Cannon)." },
+        { q: "What is distinctive about the lifting handles on OBJ04?", o: ["No handles", "Ornate dolphin-style handles", "Plastic straps", "Rope knots"], a: 1, exp: "The barrel displays ornate dolphin-style lifting handles." },
+        { q: "Where is OBJ04 displayed?", o: ["Fort Courtyard lawn", "Museum Gallery on a red plinth", "Riverbank", "Lighthouse roof"], a: 1, exp: "It is preserved indoors inside the museum gallery on a red plinth." },
+        { q: "What were small cannons commonly used for?", o: ["Close-range defence and signalling", "Plowing fields", "Cooking food", "Making bricks"], a: 0, exp: "Small cannons served for close-range defence and ceremonial signalling." },
+        { q: "What is the carriage of OBJ04 made of?", o: ["Steel", "Wood with small wheels", "Brick", "Stone"], a: 1, exp: "It rests on a compact wooden wheeled truck carriage." }
+      ],
+      OBJ05: [
+        { q: "What is the Malay name of OBJ05?", o: ["Peluru Meriam", "Meriam Kecil", "Batu Bata Asal", "Rumah Api"], a: 0, exp: "OBJ05 is Peluru Meriam (Cannonball)." },
+        { q: "What material is OBJ05 made from?", o: ["Solid cast iron", "Hollow clay", "Hardwood", "Bronze sheet"], a: 0, exp: "Historic cannonballs at the fort were made of solid cast iron." },
+        { q: "Why is a ruler placed beside OBJ05 in its photograph?", o: ["For decoration", "To provide a metric scale", "To hide damage", "To measure weight"], a: 1, exp: "Archaeological documentation uses a ruler to indicate accurate physical scale." },
+        { q: "What shape is the cannonball?", o: ["Cube", "Spherical", "Cylinder", "Cone"], a: 1, exp: "It is a dense spherical iron projectile." },
+        { q: "What does OBJ05 provide evidence of?", o: ["Agriculture", "Military defence history", "Textile weaving", "Mining"], a: 1, exp: "It is tangible evidence of military engagements at Kota Kuala Kedah." }
+      ],
+      OBJ06: [
+        { q: "What is the name of the iconic gateway in OBJ06?", o: ["Kacapuri Gateway", "Melaka Gate", "Penang Arch", "Alor Setar Tower"], a: 0, exp: "OBJ06 is Pintu Gerbang Kacapuri (Kacapuri Gateway)." },
+        { q: "What flanks both sides of the Kacapuri Gateway?", o: ["Glass fences", "Red-brick perimeter walls", "Rice paddies", "Sand dunes"], a: 1, exp: "Red-brick perimeter walls extend from both sides of the gateway." },
+        { q: "What type of door is fitted in the Kacapuri Gateway?", o: ["Sliding glass", "Wooden double gate", "Plastic curtain", "Steel shutter"], a: 1, exp: "It features a traditional dark wooden double gate." },
+        { q: "Which department preserves the fort's heritage?", o: ["Department of Museums Malaysia", "Ministry of Transport", "Aviation Authority", "Forestry Board"], a: 0, exp: "Muzium Kota Kuala Kedah is preserved under the Department of Museums Malaysia." },
+        { q: "What is the verification status of OBJ06 in this catalogue?", o: ["Verified", "Unverified", "Deleted", "Archived"], a: 0, exp: "OBJ06 is marked as Verified in our catalogue metadata." }
+      ],
+      OBJ07: [
+        { q: "What is the Malay name of OBJ07?", o: ["Seramik", "Tapak Bangunan", "Peluru Meriam", "Rumah Api"], a: 0, exp: "OBJ07 is Seramik (Ceramics)." },
+        { q: "What types of items are shown in OBJ07?", o: ["Steel swords", "Pottery vessels and glazed fragments", "Cannon wheels", "Modern plastics"], a: 1, exp: "It displays earthenware vessels and glazed ceramic fragments." },
+        { q: "What historical activity do these ceramics testify to?", o: ["Maritime trade networks", "Coal mining", "Railways", "Aviation"], a: 0, exp: "Ceramics demonstrate long-distance maritime trade connecting Kuala Kedah to regional merchants." },
+        { q: "What material are these ceramics made of?", o: ["Earthenware / glazed ceramic", "Cast iron", "Lead", "Rubber"], a: 0, exp: "They are made of fired earthenware and glazed ceramic." },
+        { q: "Where is OBJ07 displayed?", o: ["Museum Gallery", "Parking lot", "Lighthouse stairs", "Riverbed"], a: 0, exp: "They are exhibited inside the museum gallery." }
+      ],
+      OBJ08: [
+        { q: "What is the English name of Tapak Bangunan?", o: ["Building Remains", "Lighthouse", "Original Bricks", "British Gateway"], a: 0, exp: "Tapak Bangunan translates to Building Remains." },
+        { q: "Where are the building remains situated?", o: ["Beside the Kedah River", "On a mountain peak", "In a cave", "Under a bridge"], a: 0, exp: "They lie in the riverside zone inside the fort perimeter." },
+        { q: "What do these exposed brick foundations reveal?", o: ["Footprints of former interior structures", "Modern swimming pools", "Rail tracks", "Airport runways"], a: 0, exp: "They mark former administrative, storage, or residential buildings within the fort." },
+        { q: "What primary material forms the remains?", o: ["Fired clay brick and mortar", "Glass", "Bamboo", "Aluminium"], a: 0, exp: "They are constructed from fired clay brick and mortar." },
+        { q: "Why are these remains valuable to historians?", o: ["They help reconstruct the fort's layout", "They hold gold bars", "They are painted bright neon", "They power electricity"], a: 0, exp: "Foundation ruins help historians understand the spatial layout of the fort." }
+      ],
+      OBJ09: [
+        { q: "What is the Malay name of OBJ09?", o: ["Meriam British", "Meriam Katak Puru", "Meriam Kecil", "Peluru Meriam"], a: 0, exp: "OBJ09 is Meriam British (British Cannon)." },
+        { q: "What era is OBJ09 associated with?", o: ["19th Century", "12th Century", "22nd Century", "Ice Age"], a: 0, exp: "It represents 19th-century British military presence in the region." },
+        { q: "How is the barrel positioned on its carriage?", o: ["Elevated angle", "Buried underground", "Suspended vertically", "Inside water"], a: 0, exp: "The cast iron barrel is mounted at an elevated firing angle." },
+        { q: "What supports the cannon barrel?", o: ["High-wheeled field carriage", "Concrete pillar", "Brick arch", "Rope hammock"], a: 0, exp: "It is mounted on a high-wheeled carriage on the fort lawn." },
+        { q: "What visual comparison does OBJ09 provide?", o: ["Contrast with earlier regional cannons", "Modern aircraft design", "Submarine interiors", "Digital sensors"], a: 0, exp: "It illustrates differences between earlier cannons and 19th-century European field artillery." }
+      ],
+      OBJ10: [
+        { q: "What is the English name of Batu Bata Asal Kota?", o: ["Original Fort Bricks", "Building Remains", "British Gateway", "Ceramics"], a: 0, exp: "Batu Bata Asal Kota translates to Original Fort Bricks." },
+        { q: "What material were the fort walls built from?", o: ["Hand-fired red clay brick & lime mortar", "Vinyl siding", "Steel plates", "Concrete blocks"], a: 0, exp: "The perimeter wall uses hand-fired red clay brick and lime mortar." },
+        { q: "What is visible along the wall in the photograph?", o: ["Square drainage weep-holes", "Escalators", "Solar panels", "Traffic lights"], a: 0, exp: "Square drainage weep-holes are built into the brick wall." },
+        { q: "Why were the fort's brick walls built?", o: ["To withstand cannon fire and protect the river mouth", "To block sunlight", "To keep sheep inside", "To hold billboards"], a: 0, exp: "The masonry ramparts defended the strategic mouth of the Kedah River." },
+        { q: "What century are the original brick walls primarily associated with?", o: ["18th Century", "10th Century", "21st Century", "5th Century"], a: 0, exp: "The masonry fort was constructed during the 18th century." }
+      ]
+    };
+
+    // 4. SUPPORTING CONTENT
+    const OBJECTIVES = [
+      { en: "Develop an accessible digital historical object catalogue.", ms: "Membangunkan katalog digital objek sejarah yang mudah diakses." },
+      { en: "Present historical information in English and Bahasa Melayu.", ms: "Menyampaikan maklumat sejarah dalam Bahasa Inggeris dan Bahasa Melayu." },
+      { en: "Improve access to historical photographs and object descriptions.", ms: "Meningkatkan akses kepada gambar sejarah dan penerangan objek." },
+      { en: "Support historical learning and public awareness.", ms: "Menyokong pembelajaran sejarah dan kesedaran awam." },
+      { en: "Improve digital documentation and presentation.", ms: "Memperbaiki dokumentasi dan persembahan digital." },
+      { en: "Provide an interactive platform with quiz and feedback.", ms: "Menyediakan platform interaktif dengan kuiz dan maklum balas." }
+    ];
+
+    const V1_V2 = [
+      { aspect: "Catalogue Format", v1: "Basic digital catalogue", v2: "Interactive digital catalogue" },
+      { aspect: "Navigation", v1: "Standard navigation", v2: "Improved interactive navigation" },
+      { aspect: "Object Presentation", v1: "Static object presentation", v2: "Clickable object cards + 16-field metadata" },
+      { aspect: "Language Support", v1: "Basic historical descriptions", v2: "Full bilingual switcher (EN / BM)" },
+      { aspect: "Image Viewing", v1: "Basic image display", v2: "Interactive fullscreen lightbox viewer" },
+      { aspect: "Interactivity", v1: "Limited user interaction", v2: "Search, filters, QR codes & 50-question quiz" },
+      { aspect: "Accessibility", v1: "Basic accessibility", v2: "Mobile-responsive museum exhibition layout" }
+    ];
+
+    const HISTORY_SECTIONS = [
+      { titleEn: "Strategic Location at the Kedah River", titleMs: "Kedudukan Strategik di Sungai Kedah", textEn: "Kota Kuala Kedah is located at the northern bank of the mouth of the Kedah River. Its coastal position made it a vital gateway for trade, diplomacy, and defence in the northern Malay Peninsula.", textMs: "Kota Kuala Kedah terletak di tebing utara muara Sungai Kedah. Kedudukan pesisir ini menjadikannya pintu gerbang penting bagi perdagangan, diplomasi, dan pertahanan di utara Semenanjung Tanah Melayu." },
+      { titleEn: "Fortification & Defence", titleMs: "Kubu & Pertahanan", textEn: "Originally constructed in the 17th and rebuilt in brick during the 18th century, the fort safeguarded the Kedah Sultanate against regional and European naval threats. Cannons, brick ramparts, and fortified gateways formed its defensive backbone.", textMs: "Pada asalnya dibina pada abad ke-17 dan dibina semula menggunakan batu bata pada abad ke-18, kota ini melindungi Kesultanan Kedah daripada ancaman laut serantau dan Eropah." },
+      { titleEn: "Trade & Maritime Connections", titleMs: "Perdagangan & Hubungan Maritim", textEn: "Kuala Kedah functioned as a flourishing port linking inland agricultural produce with maritime merchants from across Southeast Asia, China, India, and Europe, evidenced by archaeological ceramics preserved at the museum.", textMs: "Kuala Kedah berfungsi sebagai pelabuhan yang makmur yang menghubungkan hasil pedalaman dengan pedagang maritim dari Asia Tenggara, China, India, dan Eropah." },
+      { titleEn: "Heritage & Preservation", titleMs: "Warisan & Pemuliharaan", textEn: "Today, Muzium Kota Kuala Kedah preserves the fort's gateways, brick foundations, lighthouse, and historical artillery as a national heritage site managed by the Department of Museums Malaysia.", textMs: "Hari ini, Muzium Kota Kuala Kedah memelihara pintu gerbang, asas bata, rumah api, dan artileri sejarah sebagai tapak warisan negara di bawah Jabatan Muzium Malaysia." }
+    ];
+
+    const TIMELINE_EVENTS = [
+      { year: "1606", titleEn: "Early Fortification Established", titleMs: "Pembinaan Awal Kota", descEn: "Early defensive structures were recorded at Kuala Kedah to guard the river mouth and protect maritime trade routes.", descMs: "Struktur pertahanan awal direkodkan di Kuala Kedah bagi mengawal muara sungai dan laluan perdagangan maritim." },
+      { year: "1771–1780", titleEn: "Brick Fort Construction", titleMs: "Pembinaan Kota Bata", descEn: "Kuala Kedah Fort was reconstructed using fired clay bricks and lime mortar, creating the enduring perimeter walls visible today (OBJ10).", descMs: "Kota Kuala Kedah dibina semula menggunakan batu bata tanah liat merah dan mortar kapur yang kekal sehingga hari ini (OBJ10)." },
+      { year: "1821", titleEn: "Siamese Invasion Era", titleMs: "Era Serangan Siam", descEn: "The fort experienced major military conflict during the 1821 Siamese campaign against Kedah, underscoring its strategic value.", descMs: "Kota ini menghadapi konflik ketenteraan besar semasa kempen Siam pada tahun 1821 terhadap Kedah." },
+      { year: "Late 19th C.", titleEn: "Lighthouse & British Era Structures", titleMs: "Rumah Api & Era British", descEn: "Navigational aids such as the Kuala Kedah Lighthouse (OBJ02) and colonial-period gateway alterations (OBJ03) were introduced.", descMs: "Alat bantuan pelayaran seperti Rumah Api Kuala Kedah (OBJ02) dan pengubahsuaian gerbang era British (OBJ03) diperkenalkan." },
+      { year: "2000", titleEn: "Gazetted & Developed as Museum", titleMs: "Dibangunkan sebagai Muzium", descEn: "Conservation works established Muzium Kota Kuala Kedah as an educational heritage site open to visitors and researchers.", descMs: "Kerja pemuliharaan menjadikan Muzium Kota Kuala Kedah sebagai tapak warisan pendidikan untuk pelawat dan penyelidik." },
+      { year: "27 Nov 2026", titleEn: "Field Documentation (SALNK3513)", titleMs: "Dokumentasi Lapangan (SALNK3513)", descEn: "The UUM project group conducted a field visit photographing OBJ01–OBJ10 to build this Version 2 interactive digital catalogue.", descMs: "Kumpulan projek UUM menjalankan lawatan lapangan merakam gambar OBJ01–OBJ10 bagi membangunkan katalog digital interaktif Versi 2 ini." }
+    ];
+
+    const REFERENCES = [
+      { title: "Muzium Kota Kuala Kedah Official Heritage Information", org: "Jabatan Muzium Malaysia (Department of Museums Malaysia)", year: "2024", url: "https://www.jmm.gov.my", note: "Supports general fort history, architectural heritage, and conservation background." },
+      { title: "Original Digital Historical Object Catalogue (Version 1)", org: "SALNK3513 Project Group, Universiti Utara Malaysia", year: "2026", url: "https://sites.google.com/view/muziumkotakualakedah/home", note: "Original Version 1 website foundation preserved in Version 2." },
+      { title: "On-site Interpretive Plaques & Field Documentation", org: "Muzium Kota Kuala Kedah Field Visit", year: "27 Nov 2026", url: "#", note: "Supports object names, dates (e.g., 1610 replica plaque), and physical observations." }
+    ];
+
+    // 5. STATE VARIABLES
+    let currentLang = "en";
+    let activeCategory = "All";
+    let currentModalIndex = 0;
+    let currentQuizObjId = null;
+    let currentQuizIdx = 0;
+    let currentQuizScore = 0;
+    let quizAnswered = false;
+
+    // 6. FALLBACK IMAGE HELPER (Graceful offline SVG placeholder if .jpg not yet placed alongside HTML)
+    function imgFallback(el, objId, label) {
+      el.onerror = null;
+      const svg = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="550" viewBox="0 0 800 550">
+          <rect width="800" height="550" fill="#162947"/>
+          <rect x="24" y="24" width="752" height="502" rx="16" fill="none" stroke="#d4af63" stroke-width="2" stroke-dasharray="8 6"/>
+          <text x="400" y="240" text-anchor="middle" fill="#e6c98b" font-family="Georgia,serif" font-size="34" font-weight="bold">${objId}</text>
+          <text x="400" y="290" text-anchor="middle" fill="#faf8f2" font-family="sans-serif" font-size="22">${label}</text>
+          <text x="400" y="340" text-anchor="middle" fill="#d4af63" font-family="sans-serif" font-size="14">Place original .jpg file in the same folder as index.html</text>
+        </svg>`
+      );
+      el.src = `data:image/svg+xml;charset=utf-8,${svg}`;
+    }
+
+    // 7. NAVIGATION
+    function navigateTo(pageId) {
+      document.querySelectorAll('.page-section').forEach(s => s.classList.add('hidden'));
+      const target = document.getElementById(`page-${pageId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.toggle('bg-navy-800', btn.dataset.nav === pageId);
+        btn.classList.toggle('text-gold-300', btn.dataset.nav === pageId);
+      });
+
+      document.getElementById('mobileMenu').classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    // 8. BILINGUAL SWITCHER
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.getElementById('langEnBtn').className = lang === 'en'
+        ? "px-2.5 py-1 text-xs font-semibold rounded-full transition bg-gold-500 text-navy-950"
+        : "px-2.5 py-1 text-xs font-semibold rounded-full transition text-ivory/80 hover:text-gold-300";
+      document.getElementById('langMsBtn').className = lang === 'ms'
+        ? "px-2.5 py-1 text-xs font-semibold rounded-full transition bg-gold-500 text-navy-950"
+        : "px-2.5 py-1 text-xs font-semibold rounded-full transition text-ivory/80 hover:text-gold-300";
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang][key]) el.textContent = I18N[lang][key];
+      });
+
+      renderFeatured();
+      renderObjectives();
+      renderCategoryFilters();
+      renderCollection();
+      renderHistory();
+      renderTimeline();
+      renderQuizCategories();
+    }
+
+    // 9. RENDER FUNCTIONS
+    function renderFeatured() {
+      const grid = document.getElementById('featuredGrid');
+      const featured = OBJECTS.slice(0, 4);
+      grid.innerHTML = featured.map(obj => {
+        const idx = OBJECTS.indexOf(obj);
+        return `
+          <div onclick="openObjectModal(${idx})" class="museum-card bg-white rounded-xl overflow-hidden border border-gold-500/25 shadow-sm cursor-pointer flex flex-col">
+            <div class="relative h-48 bg-navy-900 overflow-hidden">
+              <img src="${obj.filename}" alt="${obj.nameEn}" class="w-full h-full object-cover" onerror="imgFallback(this,'${obj.id}','${obj.nameEn}')" />
+              <span class="absolute top-2.5 left-2.5 bg-navy-950/85 text-gold-300 text-[11px] font-bold px-2 py-0.5 rounded">${obj.id}</span>
+            </div>
+            <div class="p-4 flex-1 flex flex-col">
+              <h3 class="font-serif font-bold text-navy-900 text-lg leading-snug">${currentLang === 'en' ? obj.nameEn : obj.nameMs}</h3>
+              <p class="text-xs text-gold-600 italic mb-2">${currentLang === 'en' ? obj.nameMs : obj.nameEn}</p>
+              <p class="text-xs text-earth-700 line-clamp-2 flex-1">${currentLang === 'en' ? obj.descEn : obj.descMs}</p>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderObjectives() {
+      document.getElementById('objectivesGrid').innerHTML = OBJECTIVES.map((o, i) => `
+        <div class="bg-navy-800/70 border border-gold-500/25 rounded-xl p-5 flex gap-3 items-start">
+          <div class="w-7 h-7 rounded-full bg-gold-500 text-navy-950 font-bold text-xs flex items-center justify-center shrink-0">${i + 1}</div>
+          <p class="text-sm text-ivory/90 leading-relaxed">${currentLang === 'en' ? o.en : o.ms}</p>
+        </div>`).join('');
+    }
+
+    function renderStaticAbout() {
+      const users = ["Museum visitors", "University students", "Researchers", "General public", "History enthusiasts"];
+      document.getElementById('targetUsersList').innerHTML = users.map(u => `<li>• ${u}</li>`).join('');
+      document.getElementById('v1v2TableBody').innerHTML = V1_V2.map(r => `
+        <tr class="hover:bg-ivory/60">
+          <td class="px-6 py-3 font-medium text-navy-900">${r.aspect}</td>
+          <td class="px-6 py-3 text-earth-700">${r.v1}</td>
+          <td class="px-6 py-3 font-medium text-navy-900 bg-gold-300/10">${r.v2}</td>
+        </tr>`).join('');
+    }
+
+    function renderCategoryFilters() {
+      const cats = ["All", "Artillery", "Architecture", "Structure", "Artefact"];
+      document.getElementById('categoryFilters').innerHTML = cats.map(c => `
+        <button onclick="setCategory('${c}')" class="px-3 py-1.5 rounded-full text-xs font-semibold transition border ${
+          activeCategory === c
+            ? 'bg-navy-900 text-gold-300 border-navy-900'
+            : 'bg-ivory text-navy-900 border-gold-500/30 hover:bg-cream'
+        }">${c}</button>`).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      renderCategoryFilters();
+      renderCollection();
+    }
+
+    function resetFilters() {
+      activeCategory = "All";
+      document.getElementById('searchInput').value = "";
+      renderCategoryFilters();
+      renderCollection();
+    }
+
+    function renderCollection() {
+      const q = (document.getElementById('searchInput')?.value || "").toLowerCase().trim();
+      const filtered = OBJECTS.filter(obj => {
+        const matchCat = activeCategory === "All" || obj.category === activeCategory;
+        const matchQ = !q ||
+          obj.id.toLowerCase().includes(q) ||
+          obj.nameEn.toLowerCase().includes(q) ||
+          obj.nameMs.toLowerCase().includes(q) ||
+          obj.material.toLowerCase().includes(q) ||
+          obj.descEn.toLowerCase().includes(q) ||
+          obj.descMs.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('objectCountBadge').textContent = filtered.length;
+      const grid = document.getElementById('collectionGrid');
+      const empty = document.getElementById('emptyCollectionState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      grid.innerHTML = filtered.map(obj => {
+        const idx = OBJECTS.indexOf(obj);
+        const statusColor = obj.status === "Verified"
+          ? "bg-emerald-100 text-emerald-800 border-emerald-200"
+          : "bg-amber-100 text-amber-800 border-amber-200";
+        return `
+          <div onclick="openObjectModal(${idx})" class="museum-card bg-white rounded-xl overflow-hidden border border-gold-500/25 shadow-sm cursor-pointer flex flex-col">
+            <div class="relative h-56 bg-navy-900 overflow-hidden">
+              <img src="${obj.filename}" alt="${obj.nameEn}" class="w-full h-full object-cover" onerror="imgFallback(this,'${obj.id}','${obj.nameEn}')" />
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span class="bg-navy-950/85 text-gold-300 text-xs font-bold px-2.5 py-0.5 rounded">${obj.id}</span>
+                <span class="bg-white/90 text-navy-900 text-[11px] font-medium px-2 py-0.5 rounded">${currentLang === 'en' ? obj.category : obj.categoryMs}</span>
+              </div>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="font-serif font-bold text-xl text-navy-900">${currentLang === 'en' ? obj.nameEn : obj.nameMs}</h3>
+              <p class="text-xs text-gold-600 italic font-medium mb-2">${currentLang === 'en' ? obj.nameMs : obj.nameEn}</p>
+              <p class="text-sm text-earth-700 line-clamp-2 flex-1 mb-4">${currentLang === 'en' ? obj.descEn : obj.descMs}</p>
+              <div class="flex items-center justify-between pt-3 border-t border-cream">
+                <span class="text-[11px] px-2 py-0.5 rounded-full border ${statusColor}">${obj.status}</span>
+                <span class="text-xs font-semibold text-navy-900 hover:text-gold-600">View Details →</span>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderHistory() {
+      document.getElementById('historyContent').innerHTML = HISTORY_SECTIONS.map(s => `
+        <div class="bg-white rounded-xl p-6 border border-gold-500/25 shadow-sm">
+          <h2 class="font-serif text-xl font-bold text-navy-900 mb-2">${currentLang === 'en' ? s.titleEn : s.titleMs}</h2>
+          <p class="text-sm md:text-base text-earth-800 leading-relaxed">${currentLang === 'en' ? s.textEn : s.textMs}</p>
+        </div>`).join('');
+    }
+
+    function renderTimeline() {
+      document.getElementById('timelineContainer').innerHTML = TIMELINE_EVENTS.map((ev, i) => `
+        <div class="relative pl-6 md:pl-8">
+          <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-gold-500 border-4 border-ivory"></div>
+          <button onclick="document.getElementById('tl-desc-${i}').classList.toggle('hidden')" class="w-full text-left bg-white rounded-xl p-5 border border-gold-500/25 shadow-sm hover:border-gold-400 transition">
+            <span class="inline-block px-2.5 py-0.5 rounded bg-navy-900 text-gold-300 text-xs font-bold mb-1.5">${ev.year}</span>
+            <h3 class="font-serif text-lg font-bold text-navy-900">${currentLang === 'en' ? ev.titleEn : ev.titleMs}</h3>
+            <p id="tl-desc-${i}" class="${i === 0 ? '' : 'hidden'} text-sm text-earth-800 mt-2 leading-relaxed border-t border-cream pt-2">${currentLang === 'en' ? ev.descEn : ev.descMs}</p>
+          </button>
+        </div>`).join('');
+    }
+
+    function renderReferences() {
+      document.getElementById('referencesList').innerHTML = REFERENCES.map(r => `
+        <div class="bg-white rounded-xl p-5 border border-gold-500/25 shadow-sm">
+          <h3 class="font-serif font-bold text-navy-900 text-base">${r.title}</h3>
+          <p class="text-xs text-gold-600 font-medium mt-0.5">${r.org} · ${r.year}</p>
+          <p class="text-sm text-earth-700 mt-2">${r.note}</p>
+          ${r.url !== '#' ? `<a href="${r.url}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 text-xs font-semibold text-navy-900 hover:text-gold-600 underline">${r.url} ↗</a>` : ''}
+        </div>`).join('');
+    }
+
+    // 10. OBJECT DETAIL MODAL (16 METADATA FIELDS)
+    function openObjectModal(idx) {
+      currentModalIndex = idx;
+      const obj = OBJECTS[idx];
+      document.getElementById('modalObjId').textContent = obj.id;
+      document.getElementById('modalObjStatus').textContent = obj.status;
+      const img = document.getElementById('modalObjImg');
+      img.src = obj.filename;
+      img.alt = obj.nameEn;
+      img.onerror = function() { imgFallback(this, obj.id, obj.nameEn); };
+
+      document.getElementById('modalImgCaption').textContent = `${obj.id} – ${obj.nameEn} (${obj.nameMs}) · ${obj.filename}`;
+      document.getElementById('modalObjTitleEn').textContent = obj.nameEn;
+      document.getElementById('modalObjTitleMs').textContent = obj.nameMs;
+      document.getElementById('modalObjCategory').textContent = currentLang === 'en' ? obj.category : obj.categoryMs;
+      document.getElementById('modalObjPeriod').textContent = obj.period;
+      document.getElementById('modalObjBg').textContent = currentLang === 'en' ? obj.bgEn : obj.bgMs;
+
+      const fields = [
+        ["1. Object ID", obj.id],
+        ["2. Object Name", `${obj.nameEn} / ${obj.nameMs}`],
+        ["3. Alternative Name", obj.altName],
+        ["4. Historical Period", obj.period],
+        ["5. Object Category", obj.category],
+        ["6. Material", obj.material],
+        ["7. Physical Description", currentLang === 'en' ? obj.descEn : obj.descMs],
+        ["8. Historical Background", currentLang === 'en' ? obj.bgEn : obj.bgMs],
+        ["9. Historical Significance", currentLang === 'en' ? obj.sigEn : obj.sigMs],
+        ["10. Location", obj.location],
+        ["11. Photograph Filename", obj.filename],
+        ["12. Photograph Creator", "Group Members"],
+        ["13. Date Photographed", "27 November 2026"],
+        ["14. Source Type", "Original Field Photograph (Field visit to Muzium Kota Kuala Kedah on 27 November 2026)"],
+        ["15. Copyright / Usage Status", "Original photograph taken by the project group; permission for public publication to be confirmed."],
+        ["16. Verification Status", obj.status]
+      ];
+
+      document.getElementById('modalMetadataRows').innerHTML = fields.map(([k, v]) => `
+        <div class="grid grid-cols-1 sm:grid-cols-3 px-4 py-2.5 gap-1">
+          <div class="font-semibold text-navy-900">${k}</div>
+          <div class="sm:col-span-2 text-earth-800">${v}</div>
+        </div>`).join('');
+
+      document.getElementById('objectModal').classList.remove('hidden');
+      window.location.hash = obj.id;
+    }
+
+    function closeObjectModal() {
+      document.getElementById('objectModal').classList.add('hidden');
+    }
+
+    function navigateModal(dir) {
+      const next = (currentModalIndex + dir + OBJECTS.length) % OBJECTS.length;
+      openObjectModal(next);
+    }
+
+    // 11. FULLSCREEN LIGHTBOX
+    function openLightbox(idx) {
+      currentModalIndex = idx;
+      const obj = OBJECTS[idx];
+      const img = document.getElementById('lightboxImg');
+      img.src = obj.filename;
+      img.onerror = function() { imgFallback(this, obj.id, obj.nameEn); };
+      document.getElementById('lightboxCaption').textContent = `${obj.id} · ${obj.nameEn} (${obj.nameMs}) — Original Field Photograph (27 November 2026)`;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+    function closeLightbox() { document.getElementById('lightboxModal').classList.add('hidden'); }
+    function navigateLightbox(dir) { openLightbox((currentModalIndex + dir + OBJECTS.length) % OBJECTS.length); }
+
+    // 12. QR CODE MODAL
+    function openQrModal(idx) {
+      const obj = OBJECTS[idx];
+      const base = window.location.href.split('#')[0];
+      const targetUrl = `${base}#${obj.id}`;
+      document.getElementById('qrObjTitle').textContent = `${obj.id} – ${obj.nameEn}`;
+      document.getElementById('qrUrlPreview').textContent = targetUrl;
+      const container = document.getElementById('qrCanvas');
+      container.innerHTML = "";
+      new QRCode(container, { text: targetUrl, width: 180, height: 180, colorDark: "#0f1d33", colorLight: "#faf8f2" });
+      document.getElementById('qrModal').classList.remove('hidden');
+    }
+    function closeQrModal() { document.getElementById('qrModal').classList.add('hidden'); }
+
+    // 13. QUIZ ENGINE (10 CATEGORIES × 5 QUESTIONS = 50 QUESTIONS)
+    function renderQuizCategories() {
+      document.getElementById('quizCategoriesView').innerHTML = OBJECTS.map(obj => `
+        <div onclick="startQuiz('${obj.id}')" class="museum-card bg-white rounded-xl p-5 border border-gold-500/25 shadow-sm cursor-pointer flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="px-2 py-0.5 rounded bg-navy-900 text-gold-300 text-xs font-bold">${obj.id}</span>
+              <span class="text-xs text-earth-700 font-medium">5 Questions</span>
+            </div>
+            <h3 class="font-serif text-lg font-bold text-navy-900">${obj.nameEn} Quiz</h3>
+            <p class="text-xs text-gold-600 italic mt-0.5">${obj.nameMs}</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-cream text-xs font-semibold text-navy-900 flex items-center justify-between">
+            <span>Start Quiz</span><span>→</span>
+          </div>
+        </div>`).join('');
+    }
+
+    function jumpToObjectQuiz(idx) {
+      closeObjectModal();
+      navigateTo('quiz');
+      startQuiz(OBJECTS[idx].id);
+    }
+
+    function startQuiz(objId) {
+      currentQuizObjId = objId;
+      currentQuizIdx = 0;
+      currentQuizScore = 0;
+      const obj = OBJECTS.find(o => o.id === objId);
+      document.getElementById('activeQuizId').textContent = objId;
+      document.getElementById('activeQuizTitle').textContent = `${obj.nameEn} Quiz`;
+      document.getElementById('quizCategoriesView').classList.add('hidden');
+      document.getElementById('quizRunnerView').classList.remove('hidden');
+      document.getElementById('quizQuestionArea').classList.remove('hidden');
+      document.getElementById('quizResultArea').classList.add('hidden');
+      loadQuizQuestion();
+    }
+
+    function backToQuizCategories() {
+      document.getElementById('quizRunnerView').classList.add('hidden');
+      document.getElementById('quizCategoriesView').classList.remove('hidden');
+    }
+
+    function restartCurrentQuiz() { startQuiz(currentQuizObjId); }
+
+    function loadQuizQuestion() {
+      quizAnswered = false;
+      const list = QUIZ_BANK[currentQuizObjId];
+      const item = list[currentQuizIdx];
+      document.getElementById('quizQuestionCounter').textContent = `Question ${currentQuizIdx + 1} of ${list.length}`;
+      document.getElementById('quizScoreLive').textContent = `Score: ${currentQuizScore}`;
+      document.getElementById('quizProgressBar').style.width = `${((currentQuizIdx + 1) / list.length) * 100}%`;
+      document.getElementById('quizQuestionText').textContent = item.q;
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+      document.getElementById('quizNextBtn').classList.add('hidden');
+
+      document.getElementById('quizOptionsList').innerHTML = item.o.map((opt, i) => `
+        <button onclick="selectQuizOption(${i})" id="qopt-${i}" class="w-full text-left px-4 py-3 rounded-xl border border-gold-500/30 bg-ivory/60 hover:bg-cream text-sm font-medium text-navy-900 transition flex items-center gap-3">
+          <span class="w-6 h-6 rounded-full bg-navy-900/10 text-navy-900 text-xs font-bold flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>
+          <span>${opt}</span>
+        </button>`).join('');
+    }
+
+    function selectQuizOption(choiceIdx) {
+      if (quizAnswered) return;
+      quizAnswered = true;
+      const item = QUIZ_BANK[currentQuizObjId][currentQuizIdx];
+      const isCorrect = choiceIdx === item.a;
+      if (isCorrect) currentQuizScore++;
+      document.getElementById('quizScoreLive').textContent = `Score: ${currentQuizScore}`;
+
+      item.o.forEach((_, i) => {
+        const btn = document.getElementById(`qopt-${i}`);
+        btn.disabled = true;
+        if (i === item.a) btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-sm font-semibold text-emerald-900 flex items-center gap-3";
+        else if (i === choiceIdx && !isCorrect) btn.className = "w-full text-left px-4 py-3 rounded-xl border-2 border-rose-500 bg-rose-50 text-sm font-medium text-rose-900 flex items-center gap-3";
+      });
+
+      const fb = document.getElementById('quizFeedbackBox');
+      fb.className = `mt-6 p-4 rounded-xl border text-sm ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-rose-50 border-rose-200 text-rose-900'}`;
+      fb.innerHTML = `<strong>${isCorrect ? 'Correct!' : 'Not quite.'}</strong> ${item.exp}`;
+      fb.classList.remove('hidden');
+
+      const nextBtn = document.getElementById('quizNextBtn');
+      nextBtn.textContent = currentQuizIdx === 4 ? "View Final Score →" : "Next Question →";
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuizQuestion() {
+      if (currentQuizIdx < 4) {
+        currentQuizIdx++;
+        loadQuizQuestion();
+      } else {
+        document.getElementById('quizQuestionArea').classList.add('hidden');
+        document.getElementById('quizResultArea').classList.remove('hidden');
+        document.getElementById('quizFinalScoreBadge').textContent = `${currentQuizScore}/5`;
+        document.getElementById('quizResultMessage').textContent = currentQuizScore === 5
+          ? "Excellent mastery of Muzium Kota Kuala Kedah's historical collection!"
+          : `You scored ${currentQuizScore} out of 5. Review the object details in the Collection and try again!`;
+      }
+    }
+
+    // 14. FEEDBACK FORM HANDLER (No alert())
+    function submitFeedback(e) {
+      e.preventDefault();
+      const name = document.getElementById('fbName').value;
+      const box = document.getElementById('feedbackConfirmation');
+      box.textContent = `Thank you, ${name}! Your feedback has been recorded locally for SALNK3513 project evaluation.`;
+      box.classList.remove('hidden');
+      e.target.reset();
+    }
+
+    // 15. INITIALIZE ON LOAD
+    window.addEventListener('DOMContentLoaded', () => {
+      renderFeatured();
+      renderObjectives();
+      renderStaticAbout();
+      renderCategoryFilters();
+      renderCollection();
+      renderHistory();
+      renderTimeline();
+      renderQuizCategories();
+      renderReferences();
+      navigateTo('home');
+
+      // Deep-link support if opened via QR code hash (e.g., #OBJ03)
+      const hashId = window.location.hash.replace('#', '');
+      const foundIdx = OBJECTS.findIndex(o => o.id === hashId);
+      if (foundIdx >= 0) {
+        navigateTo('collection');
+        openObjectModal(foundIdx);
+      }
+    });
+  </script>
+</body>
+</html>
